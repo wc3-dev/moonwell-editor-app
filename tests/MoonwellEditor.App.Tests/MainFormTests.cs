@@ -162,7 +162,7 @@ public sealed class MainFormTests
     private sealed class Window : MainForm
     {
         public const string EditScript =
-            "ask(3, 'objects.set', { kind: 'unit', id: 'hfoo', field: 'uhpm', level: 0, value: '500' })";
+            "ask(3, 'objects.set', { kind: 'unit', id: 'hfoo', values: [{ field: 'uhpm', level: 0, value: '500' }] })";
 
         private readonly Answer _answer;
 
