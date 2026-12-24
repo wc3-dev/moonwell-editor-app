@@ -114,6 +114,29 @@ public sealed class MainFormTests
     });
 
     [WindowFact]
+    public Task A_shell_runs_where_the_map_is_and_ends_with_the_window() => Desk.Test(async desk =>
+    {
+        var map = desk.CopyOfMap();
+        using var window = await Window.Open(desk);
+        await window.OpenMap(map);
+
+        await Desk.Run(window.Page, "ask(4, 'terminal.start', { shell: 'cmd', columns: 200, rows: 30 })");
+        await Desk.Until(window.Page, "answer(4)?.result.shell === 'cmd'");
+        await Desk.Run(window.Page, """
+            send(JSON.stringify({ command: "terminal.write", args: { id: answer(4).result.id, text: "echo moon^well\r" } }))
+            """);
+        const string printed = "told('terminal.output').map(({ payload }) => payload.text).join('')";
+        await Desk.Until(window.Page, $"{printed}.includes('moonwell')");
+        await Desk.Until(window.Page, $"{printed}.includes({JsonSerializer.Serialize(map + ">")})");
+        Assert.Throws<IOException>(() => Directory.Move(map, map + "-moved")); // the shell holds it
+
+        await Desk.Run(window.Page, "ask(5, 'window.close')");
+        await window.Closed();
+
+        Directory.Move(map, map + "-moved");
+    });
+
+    [WindowFact]
     public Task It_does_not_wait_for_a_page_that_says_nothing() => Desk.Test(async desk =>
     {
         using var window = await Window.Open(desk, patience: Hasty);
