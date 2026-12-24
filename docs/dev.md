@@ -8,6 +8,7 @@
 | `PageView.cs` | The page in its WebView2: loads it, passes on its texts and files, loads it again after a crash |
 | `PageSource.cs`, `PageOrigins.cs` | Where the page is, and which addresses are its own |
 | `Dialogs.cs` | The system's dialogs, for the core |
+| `ConsoleProcess.cs` | A console of Windows with a program in it, for the terminal's shells |
 
 The window passes on every text between the page and the core and reads none of them. So a new message needs no change here.
 What the page asks of the window itself, such as to be maximized, it asks the core, which has the window as an `IWindow`.
@@ -19,8 +20,8 @@ What the page asks of the window itself, such as to be maximized, it asks the co
 - `https://game.moonwelleditor/` is the core's files, such as icons. Each request is answered by the core; one it has no file
   for gets a 404.
 
-The bridge can write files, so only the window's own pages may use it, and the window never leaves them: a link to anywhere
-else, or to a new window, does nothing.
+The bridge can write files and start shells, so only the window's own pages may use it, and the window never leaves them: a link
+to anywhere else, or to a new window, does nothing.
 
 ## The title bar
 
@@ -44,6 +45,14 @@ core has done all it was asked, so a save is never cut off.
 
 A page that says nothing for three seconds hangs or is broken, and before there is one nobody can be asked. The window then asks
 the user itself, if there are unsaved edits. The Task Manager closes it without any of this.
+
+The terminal's shells and what runs in them end with the window.
+
+## The terminal
+
+The core runs the shells, and this program gives it the console they run in (`ConsoleProcess`): a pseudo console of Windows
+(ConPTY), as other terminals use. What a shell prints and reads goes through two pipes as text with colour codes, which the page
+draws and sends.
 
 ## The same bridge on both sides
 

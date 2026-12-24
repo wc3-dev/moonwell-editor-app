@@ -25,7 +25,7 @@ internal class MainForm : BareWindow, IWindow
     /// Makes the window, in the colours and at the size the page had last, so nothing flashes before the page is there
     /// (mdlsvensson, 2026-11-03). The page and the game's data load once it is shown.
     /// </summary>
-    /// <param name="host">What the core is started with; the window adds itself and its dialogs.</param>
+    /// <param name="host">What the core is started with; the window adds itself, its dialogs and the terminal's console.</param>
     /// <param name="source">Where the page is.</param>
     /// <param name="mayLoseEdits">
     /// Asked whether the window may close with edits that are not saved, when there is no page to ask; null to ask the user.
@@ -41,7 +41,7 @@ internal class MainForm : BareWindow, IWindow
         ClientSize = LogicalToDeviceUnits(new Size(1400, 860));
         MinimumSize = LogicalToDeviceUnits(new Size(900, 600));
 
-        _core = new EditorCore(host with { Window = this, Dialogs = new Dialogs(this) });
+        _core = new EditorCore(host with { Window = this, Dialogs = new Dialogs(this), Console = ConsoleProcess.Start });
         _page = new PageView(source, address => _core.File(address.AbsolutePath, address.Query)) { Dock = DockStyle.Fill };
         _core.Told += _page.Post;
         _page.Received += text => _core.Receive(text, _page.Post);
