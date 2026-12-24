@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Text;
 using MoonwellEditor.Terminal;
 
@@ -69,6 +70,20 @@ public sealed class ConsoleProcessTests : IDisposable
         Type(console, "mode con\r");
 
         await Printed("133");
+    }
+
+    [Fact]
+    public async Task Ctrl_C_stops_what_runs_in_it_even_where_this_program_ignores_it()
+    {
+        // As one does that was started in a process group of its own. What it starts then ignores it too.
+        SetConsoleCtrlHandler(0, true);
+        var (console, _) = Start();
+
+        Type(console, "ping -t 127.0.0.1\r");
+        await Printed("TTL=");
+        Type(console, "\u0003");
+
+        await Printed("Control-C");
     }
 
     [Fact]
@@ -164,4 +179,7 @@ public sealed class ConsoleProcessTests : IDisposable
     }, text);
 
     private static Task Until(Func<bool> test, string what) => Desk.Until(() => Task.FromResult(test()), what);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetConsoleCtrlHandler(nint handler, bool add);
 }

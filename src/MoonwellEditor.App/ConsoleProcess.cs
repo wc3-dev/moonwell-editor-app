@@ -148,6 +148,9 @@ internal sealed class ConsoleProcess : IConsole
 
                 // Without this a program started by one whose own output goes elsewhere would print there, not in the console.
                 startup.Startup.Flags = UseStdHandles;
+
+                // Nor would Ctrl C stop anything in it where this program was started to ignore that, as it is inherited.
+                SetConsoleCtrlHandler(0, false);
                 var command = new StringBuilder(commandLine);
                 Check(CreateProcess(
                     null, command, 0, 0, false, ExtendedStartupInfoPresent, 0, folder, ref startup, out var made));
@@ -254,6 +257,9 @@ internal sealed class ConsoleProcess : IConsole
         string folder,
         ref StartupInfoEx startup,
         out ProcessInformation information);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetConsoleCtrlHandler(nint handler, bool add);
 
     [DllImport("kernel32.dll")]
     private static extern uint WaitForSingleObject(SafeWaitHandle handle, uint milliseconds);
