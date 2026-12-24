@@ -54,6 +54,17 @@ Until the first release the program is built from the folders beside this one, a
 
 Comments that name a person and a date, such as "(mdlsvensson, 2026-10-27)", are decisions: ask before going against one.
 
+## A program to keep
+
+Build the page first, then publish the program:
+
+```powershell
+dotnet publish src/MoonwellEditor.App -c Release -r win-x64 --self-contained false
+```
+
+It is then in `src/MoonwellEditor.App/bin/Release/net10.0-windows/win-x64/publish`, about 10 MB. Copy the whole folder to move
+it. The computer it runs on needs the .NET 10 Desktop Runtime, which the SDK has.
+
 ## Trying the program
 
 To look into the page of a running program, open WebView2's debugging port and attach Chrome's DevTools (`chrome://inspect`) to
