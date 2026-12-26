@@ -41,18 +41,16 @@ internal sealed class Dialogs(Form window) : IDialogs
 
     public string? AskFile(string text, IReadOnlyList<string> extensions) => window.Invoke(() =>
     {
-        // All its kinds at once: the user need not know which one it is.
-        var kinds = string.Join(';', extensions.Select(extension => $"*{extension}"));
-        using var dialog = new OpenFileDialog { Title = text, Filter = $"{kinds}|{kinds}", RestoreDirectory = true };
+        using var dialog = new OpenFileDialog { Title = text, Filter = KindsOf(extensions), RestoreDirectory = true };
         return dialog.ShowDialog(window) == DialogResult.OK ? dialog.FileName : null;
     });
 
-    public IReadOnlyList<string>? AskFiles(string text) => window.Invoke(() =>
+    public IReadOnlyList<string>? AskFiles(string text, IReadOnlyList<string>? extensions) => window.Invoke(() =>
     {
         using var dialog = new OpenFileDialog
         {
             Title = text,
-            Filter = "*.*|*.*",
+            Filter = extensions == null ? "*.*|*.*" : KindsOf(extensions),
             Multiselect = true,
             RestoreDirectory = true,
         };
@@ -71,4 +69,11 @@ internal sealed class Dialogs(Form window) : IDialogs
         };
         return dialog.ShowDialog(window) == DialogResult.OK ? dialog.FileName : null;
     });
+
+    // All the kinds at once: the user need not know which one it is.
+    private static string KindsOf(IReadOnlyList<string> extensions)
+    {
+        var kinds = string.Join(';', extensions.Select(extension => $"*{extension}"));
+        return $"{kinds}|{kinds}";
+    }
 }
