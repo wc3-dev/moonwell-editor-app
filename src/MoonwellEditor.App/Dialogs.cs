@@ -47,6 +47,18 @@ internal sealed class Dialogs(Form window) : IDialogs
         return dialog.ShowDialog(window) == DialogResult.OK ? dialog.FileName : null;
     });
 
+    public IReadOnlyList<string>? AskFiles(string text) => window.Invoke(() =>
+    {
+        using var dialog = new OpenFileDialog
+        {
+            Title = text,
+            Filter = "*.*|*.*",
+            Multiselect = true,
+            RestoreDirectory = true,
+        };
+        return dialog.ShowDialog(window) == DialogResult.OK ? dialog.FileNames : null;
+    });
+
     public string? AskNewFile(string text, string name, IReadOnlyList<string> extensions) => window.Invoke(() =>
     {
         using var dialog = new SaveFileDialog
